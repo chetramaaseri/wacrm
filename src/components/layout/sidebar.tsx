@@ -27,6 +27,12 @@ import {
   Zap,
 } from "lucide-react";
 import type { AccountRole } from "@/lib/auth/roles";
+import {
+  BRAND_LOGO_SRC,
+  BRAND_NAME,
+  CLIENT_LOGO_URL,
+  CLIENT_NAME,
+} from "@/lib/branding";
 
 // Per-role chip metadata used in the sidebar's account strip + the
 // Members tab roster. Keeping this near both consumers in a single
@@ -185,14 +191,36 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         aria-label={t("primaryNav")}
       >
         {/* Logo row. On mobile we put a close button here; on desktop the
-            close button is hidden since the sidebar is always-visible. */}
+            close button is hidden since the sidebar is always-visible.
+            Branding is deployment-configurable (see @/lib/branding): the
+            WAPERO product mark always shows; when a client logo/name is
+            set via ENV it leads, with WAPERO as the quiet suffix. */}
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <MessageSquare className="h-4 w-4" />
-            </div>
-            <span className="text-sm font-semibold text-foreground">
-              {t("title")}
+          <Link href="/dashboard" className="flex min-w-0 items-center gap-2">
+            {CLIENT_LOGO_URL ? (
+              // eslint-disable-next-line @next/next/no-img-element -- arbitrary external client URL; next/image would need per-deploy remotePatterns
+              <img
+                src={CLIENT_LOGO_URL}
+                alt={CLIENT_NAME || BRAND_NAME}
+                className="h-8 w-8 shrink-0 rounded-lg object-contain"
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- local/env logo; keep parity with the client-logo branch
+              <img
+                src={BRAND_LOGO_SRC}
+                alt={BRAND_NAME}
+                className="h-8 w-8 shrink-0 rounded-lg object-contain"
+              />
+            )}
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm font-semibold text-foreground">
+                {CLIENT_NAME || BRAND_NAME}
+              </span>
+              {CLIENT_NAME ? (
+                <span className="truncate text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  {BRAND_NAME}
+                </span>
+              ) : null}
             </span>
           </Link>
           <button

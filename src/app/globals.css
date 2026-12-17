@@ -229,6 +229,92 @@ html[data-theme="rose"] {
   --sidebar-ring: oklch(0.645 0.22 16);
 }
 
+/* ---- WhatsApp: a full scheme (neutrals + accent), not just an accent.
+ *
+ * To look like WhatsApp in BOTH modes this theme recolours the neutral
+ * surfaces too — the teal-black chat background in dark, the warm
+ * off-white chrome in light — which the other accents leave to the
+ * shared MODE blocks above. To keep that scoped to this one theme (and
+ * not leak into Violet/Emerald/…), the surfaces are keyed on the
+ * combined `[data-mode][data-theme]` selector, which is strictly more
+ * specific than `html[data-mode="…"]` and therefore wins for the tokens
+ * it declares while everything it omits (charts 2–5, radius, status)
+ * still falls through to the MODE block. Accent tokens (green) are set
+ * here too so the primary can differ per mode, exactly as WhatsApp does
+ * (#008069 in light, #00a884 in dark). */
+
+html[data-mode="dark"][data-theme="whatsapp"] {
+  /* Neutral surfaces — WhatsApp dark (#0b141a / #111b21 / #202c33). */
+  --background: oklch(0.17 0.014 220);
+  --foreground: oklch(0.95 0.005 180);
+  --card: oklch(0.21 0.014 220);
+  --card-2: oklch(0.26 0.014 220);
+  --card-foreground: oklch(0.95 0.005 180);
+  --popover: oklch(0.23 0.014 220);
+  --popover-foreground: oklch(0.95 0.005 180);
+  --secondary: oklch(0.26 0.014 220);
+  --secondary-foreground: oklch(0.95 0.005 180);
+  --muted: oklch(0.26 0.014 220);
+  --muted-foreground: oklch(0.68 0.02 220);
+  --accent: oklch(0.28 0.014 220);
+  --accent-foreground: oklch(0.95 0.005 180);
+  --border: oklch(0.32 0.014 220);
+  --input: oklch(0.32 0.014 220);
+  --sidebar: oklch(0.19 0.014 220);
+  --sidebar-foreground: oklch(0.95 0.005 180);
+  --sidebar-accent: oklch(0.26 0.014 220);
+  --sidebar-accent-foreground: oklch(0.95 0.005 180);
+  --sidebar-border: oklch(0.32 0.014 220);
+  /* Accent — WhatsApp green (#00a884). */
+  --primary: oklch(0.68 0.13 169);
+  --primary-foreground: oklch(0.16 0.02 200);
+  --primary-hover: oklch(0.73 0.12 169);
+  --primary-soft: oklch(0.68 0.13 169 / 0.16);
+  --primary-soft-2: oklch(0.68 0.13 169 / 0.26);
+  --ring: oklch(0.68 0.13 169);
+  --chart-1: oklch(0.68 0.13 169);
+  --chart-2: oklch(0.72 0.13 230);
+  --sidebar-primary: oklch(0.68 0.13 169);
+  --sidebar-primary-foreground: oklch(0.16 0.02 200);
+  --sidebar-ring: oklch(0.68 0.13 169);
+}
+
+html[data-mode="light"][data-theme="whatsapp"] {
+  /* Neutral surfaces — WhatsApp light (white chrome, #f0f2f5 panels). */
+  --background: oklch(0.985 0.003 200);
+  --foreground: oklch(0.24 0.02 220);
+  --card: oklch(1 0 0);
+  --card-2: oklch(0.97 0.005 200);
+  --card-foreground: oklch(0.24 0.02 220);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.02 220);
+  --secondary: oklch(0.96 0.005 200);
+  --secondary-foreground: oklch(0.28 0.02 220);
+  --muted: oklch(0.96 0.005 200);
+  --muted-foreground: oklch(0.52 0.015 220);
+  --accent: oklch(0.95 0.006 200);
+  --accent-foreground: oklch(0.28 0.02 220);
+  --border: oklch(0.92 0.005 200);
+  --input: oklch(0.92 0.005 200);
+  --sidebar: oklch(0.965 0.005 200);
+  --sidebar-foreground: oklch(0.24 0.02 220);
+  --sidebar-accent: oklch(0.95 0.006 200);
+  --sidebar-accent-foreground: oklch(0.28 0.02 220);
+  --sidebar-border: oklch(0.92 0.005 200);
+  /* Accent — WhatsApp green (#008069). */
+  --primary: oklch(0.53 0.1 170);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-hover: oklch(0.58 0.1 170);
+  --primary-soft: oklch(0.53 0.1 170 / 0.12);
+  --primary-soft-2: oklch(0.53 0.1 170 / 0.2);
+  --ring: oklch(0.53 0.1 170);
+  --chart-1: oklch(0.53 0.1 170);
+  --chart-2: oklch(0.6 0.12 230);
+  --sidebar-primary: oklch(0.53 0.1 170);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-ring: oklch(0.53 0.1 170);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

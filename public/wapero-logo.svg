@@ -1,0 +1,14 @@
+<svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;flex-shrink:0" role="img" aria-label="Logo">
+<defs>
+<linearGradient id="walogo" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+<stop stop-color="#25D366"/>
+<stop offset="1" stop-color="#0E8C7D"/>
+</linearGradient>
+</defs>
+<rect width="48" height="48" rx="13" fill="url(#walogo)"/>
+<g stroke="#ffffff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M7 17 L10 31 L14.5 22.5 L19 31 L22 17"/>
+<path d="M25.5 32 L30 16" stroke="#BEEFD3"/>
+<path d="M33 31 L37 17 L41 31 M34.6 26.5 H39.4"/>
+</g>
+</svg>

@@ -14,6 +14,7 @@ import {
   STORAGE_KEY,
   THEME_IDS,
 } from "@/lib/themes";
+import { BRAND_NAME, appTitle } from "@/lib/branding";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -30,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const metadata: Metadata = {
   title: {
-    default: "wacrm",
-    template: "%s — wacrm",
+    default: appTitle(),
+    template: `%s — ${BRAND_NAME}`,
   },
   robots: {
     index: false,

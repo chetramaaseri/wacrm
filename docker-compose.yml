@@ -12,6 +12,12 @@ services:
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
         NEXT_PUBLIC_APP_LOCALE: ${NEXT_PUBLIC_APP_LOCALE:-en}
+        # Branding / white-label (see src/lib/branding.ts). Inlined at
+        # build time like the rest — change any and rebuild.
+        NEXT_PUBLIC_BRAND_NAME: ${NEXT_PUBLIC_BRAND_NAME:-}
+        NEXT_PUBLIC_BRAND_LOGO_URL: ${NEXT_PUBLIC_BRAND_LOGO_URL:-}
+        NEXT_PUBLIC_CLIENT_NAME: ${NEXT_PUBLIC_CLIENT_NAME:-}
+        NEXT_PUBLIC_CLIENT_LOGO_URL: ${NEXT_PUBLIC_CLIENT_LOGO_URL:-}
     # Runtime (server-only) secrets come from .env.local; they are
     # never baked into the image.
     env_file:
