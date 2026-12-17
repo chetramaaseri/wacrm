@@ -2367,7 +2367,9 @@
     "creating": "Creating account...",
     "submit": "Create account",
     "haveAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "disabledTitle": "Registration is closed",
+    "disabledDesc": "New accounts are by invitation only. Ask an administrator to invite you, or sign in if you already have an account."
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "Check your email",

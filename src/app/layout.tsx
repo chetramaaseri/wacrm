@@ -14,7 +14,7 @@ import {
   STORAGE_KEY,
   THEME_IDS,
 } from "@/lib/themes";
-import { BRAND_NAME, appTitle } from "@/lib/branding";
+import { BRAND_NAME, appTitle, brandIconUrl } from "@/lib/branding";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -38,8 +38,14 @@ const metadata: Metadata = {
     index: false,
     follow: false,
   },
+  // Favicon follows the brand: the client's own logo when white-
+  // labelled (NEXT_PUBLIC_CLIENT_LOGO_URL), otherwise the product logo
+  // (NEXT_PUBLIC_BRAND_LOGO_URL, default /wapero-logo.svg). Driven by
+  // metadata rather than a file-based app/icon route so a single env
+  // var controls it. SVG and modern raster formats (incl. .webp) work
+  // as favicons in current browsers.
   icons: {
-    icon: [{ url: "/icon" }],
+    icon: [{ url: brandIconUrl() }],
   },
   formatDetection: {
     email: false,

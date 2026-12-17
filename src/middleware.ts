@@ -42,6 +42,22 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // Public registration kill-switch (NEXT_PUBLIC_DISABLE_SIGNUP=true).
+  // Block the /signup route for anyone without an invite token so a
+  // locked-down deployment can't be self-registered into, while invited
+  // teammates (/signup?invite=…) still get through. Checked before the
+  // auth redirects below so it applies to signed-out visitors too.
+  if (
+    request.nextUrl.pathname === '/signup' &&
+    process.env.NEXT_PUBLIC_DISABLE_SIGNUP === 'true' &&
+    !request.nextUrl.searchParams.get('invite')
+  ) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/login'
+    url.search = ''
+    return withRefreshedCookies(NextResponse.redirect(url))
+  }
+
   // Auth pages - redirect to dashboard if already logged in.
   // Exception: when an invite token is in the query string we
   // send the already-signed-in user to /join/<token> instead so

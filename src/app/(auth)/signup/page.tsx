@@ -15,7 +15,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { MessageSquare, CheckCircle, UsersRound } from "lucide-react";
+import { CheckCircle, Lock, UsersRound } from "lucide-react";
+import { SIGNUP_DISABLED, brandIconUrl } from "@/lib/branding";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless wrapped in Suspense — same pattern as /login.
@@ -36,6 +37,12 @@ function SignupPageInner() {
   // redeem step instead of being dropped on /dashboard.
   const inviteToken = searchParams.get("invite");
   const t = useTranslations("SignupPage");
+
+  // Public registration can be turned off per-deployment
+  // (NEXT_PUBLIC_DISABLE_SIGNUP). Invited teammates still pass through
+  // because they carry an invite token. This mirrors the middleware
+  // redirect — belt-and-braces for client-side navigations.
+  const signupBlocked = SIGNUP_DISABLED && !inviteToken;
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -98,6 +105,36 @@ function SignupPageInner() {
     setLoading(false);
   };
 
+  if (signupBlocked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <Card className="w-full max-w-md border-border bg-card">
+          <CardHeader className="items-center text-center">
+            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+              <Lock className="h-6 w-6 text-primary" />
+            </div>
+            <CardTitle className="text-xl text-foreground">
+              {t("disabledTitle")}
+            </CardTitle>
+            <CardDescription className="text-muted-foreground">
+              {t("disabledDesc")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/login">
+              <Button
+                variant="outline"
+                className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                {t("backToSignIn")}
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   if (success) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -143,11 +180,16 @@ function SignupPageInner() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+          <div className="mb-2 flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-primary/10">
             {inviteToken ? (
               <UsersRound className="h-6 w-6 text-primary" />
             ) : (
-              <MessageSquare className="h-6 w-6 text-primary" />
+              // eslint-disable-next-line @next/next/no-img-element -- brand/client logo may be an arbitrary external URL
+              <img
+                src={brandIconUrl()}
+                alt=""
+                className="h-8 w-8 object-contain"
+              />
             )}
           </div>
           <CardTitle className="text-xl text-foreground">

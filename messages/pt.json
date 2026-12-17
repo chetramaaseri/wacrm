@@ -2367,7 +2367,9 @@
     "creating": "Criando conta...",
     "submit": "Criar conta",
     "haveAccount": "Já tem uma conta?",
-    "signIn": "Entrar"
+    "signIn": "Entrar",
+    "disabledTitle": "Cadastro encerrado",
+    "disabledDesc": "Novas contas são apenas por convite. Peça a um administrador para convidá-lo, ou entre se você já tiver uma conta."
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "Verifique seu e-mail",

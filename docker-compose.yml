@@ -18,6 +18,8 @@ services:
         NEXT_PUBLIC_BRAND_LOGO_URL: ${NEXT_PUBLIC_BRAND_LOGO_URL:-}
         NEXT_PUBLIC_CLIENT_NAME: ${NEXT_PUBLIC_CLIENT_NAME:-}
         NEXT_PUBLIC_CLIENT_LOGO_URL: ${NEXT_PUBLIC_CLIENT_LOGO_URL:-}
+        # Public registration kill-switch ("true" hides + blocks signup).
+        NEXT_PUBLIC_DISABLE_SIGNUP: ${NEXT_PUBLIC_DISABLE_SIGNUP:-}
     # Runtime (server-only) secrets come from ${ENV_FILE:-.env.local}; they are
     # never baked into the image.
     env_file:
