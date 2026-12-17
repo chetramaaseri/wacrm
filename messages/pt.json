@@ -2122,6 +2122,8 @@
       "description": "Altere sua senha e saia dos seus dispositivos. Isso mantém sua conta segura."
     },
     "browserNotifications": {
+      "soundLabel": "Tocar um som para novas mensagens",
+      "soundDesc": "Um breve sinal sonoro quando chega uma nova mensagem de cliente. Salvo neste dispositivo.",
       "title": "Notificações do navegador",
       "description": "Receba um alerta na área de trabalho para cada nova mensagem de cliente, mesmo quando estiver em outra página. Salvo neste dispositivo.",
       "toggleLabel": "Avisar sobre novas mensagens de clientes",

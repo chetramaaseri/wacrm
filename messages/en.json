@@ -2122,6 +2122,8 @@
       "description": "Change your password and sign out of your devices. These keep your account safe."
     },
     "browserNotifications": {
+      "soundLabel": "Play a sound for new messages",
+      "soundDesc": "A short chime when a new customer message arrives. Saved to this device.",
       "title": "Browser notifications",
       "description": "Get a desktop alert for every new customer message, even while you're on another page. Saved to this device.",
       "toggleLabel": "Notify me about new customer messages",

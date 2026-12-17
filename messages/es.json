@@ -2122,6 +2122,8 @@
       "description": "Cambia tu contraseña y cierra sesión en tus dispositivos. Esto mantiene tu cuenta segura."
     },
     "browserNotifications": {
+      "soundLabel": "Reproducir un sonido para mensajes nuevos",
+      "soundDesc": "Un breve tono cuando llega un mensaje nuevo de un cliente. Guardado en este dispositivo.",
       "title": "Notificaciones del navegador",
       "description": "Recibe una alerta de escritorio por cada nuevo mensaje de cliente, incluso cuando estés en otra página. Se guarda en este dispositivo.",
       "toggleLabel": "Avisarme de nuevos mensajes de clientes",

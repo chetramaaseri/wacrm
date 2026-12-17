@@ -17,6 +17,12 @@ import {
   viewedConversationFromLocation,
   type NotificationLabels,
 } from "@/lib/notifications/browser-notify";
+import {
+  playNotificationSound,
+  readMessageSoundPref,
+  subscribeMessageSoundPref,
+} from "@/lib/notifications/sound";
+import { brandIconUrl } from "@/lib/branding";
 
 const serverSnapshot = () => false;
 
@@ -28,6 +34,18 @@ export function useBrowserNotifyPref(): boolean {
   return useSyncExternalStore(
     subscribeBrowserNotifyPref,
     readBrowserNotifyPref,
+    serverSnapshot,
+  );
+}
+
+/**
+ * The device-scoped "play a sound on new message" opt-in. Independent of
+ * the desktop-notification grant above — a user can want just the chime.
+ */
+export function useMessageSoundPref(): boolean {
+  return useSyncExternalStore(
+    subscribeMessageSoundPref,
+    readMessageSoundPref,
     serverSnapshot,
   );
 }
@@ -49,7 +67,8 @@ export function useBrowserNotifyPref(): boolean {
  * or Web Push here, so a closed browser stays quiet.
  */
 export function useBrowserNotifications(): void {
-  const enabled = useBrowserNotifyPref();
+  const notifyEnabled = useBrowserNotifyPref();
+  const soundEnabled = useMessageSoundPref();
   const router = useRouter();
   const t = useTranslations("Settings.browserNotifications.labels");
 
@@ -74,8 +93,9 @@ export function useBrowserNotifications(): void {
   const seenRef = useRef<Map<string, number>>(new Map());
 
   useEffect(() => {
-    if (!enabled) return;
-    if (getNotificationPermission() === "unsupported") return;
+    // One realtime subscription drives both cues; bail only when the
+    // user wants neither.
+    if (!notifyEnabled && !soundEnabled) return;
 
     const supabase = createClient();
     let cancelled = false;
@@ -105,7 +125,7 @@ export function useBrowserNotifications(): void {
           // One alert per conversation: a second message from the same
           // customer replaces the first instead of stacking.
           tag: msg.conversation_id,
-          icon: "/icon",
+          icon: brandIconUrl(),
         });
         notification.onclick = () => {
           window.focus();
@@ -125,10 +145,9 @@ export function useBrowserNotifications(): void {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages" },
         (payload) => {
-          // Re-check every time: the user can revoke permission in the
-          // browser without the preference flipping.
-          if (getNotificationPermission() !== "granted") return;
           const msg = payload.new as Message;
+          // Shared decision for both cues: customer message, not a
+          // replay, and not the conversation we're already reading.
           const shouldNotify = shouldNotifyForMessage(msg, {
             documentVisible: document.visibilityState === "visible",
             viewingConversationId: viewedConversationFromLocation(
@@ -138,7 +157,16 @@ export function useBrowserNotifications(): void {
             seen: seenRef.current,
           });
           if (!shouldNotify) return;
-          void notify(msg);
+
+          // Sound needs no OS permission — play it whenever enabled.
+          if (soundEnabled) playNotificationSound();
+
+          // Desktop alert is gated on the live permission grant (the user
+          // can revoke it in the browser without flipping our preference)
+          // and only when they opted into notifications.
+          if (notifyEnabled && getNotificationPermission() === "granted") {
+            void notify(msg);
+          }
         },
       )
       .subscribe();
@@ -147,5 +175,5 @@ export function useBrowserNotifications(): void {
       cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, [enabled, router]);
+  }, [notifyEnabled, soundEnabled, router]);
 }

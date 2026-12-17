@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
-import { Bell, BellRing, CircleAlert, Loader2 } from 'lucide-react';
+import { Bell, BellRing, CircleAlert, Loader2, Volume2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 
@@ -14,13 +14,21 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { useBrowserNotifyPref } from '@/hooks/use-browser-notifications';
+import {
+  useBrowserNotifyPref,
+  useMessageSoundPref,
+} from '@/hooks/use-browser-notifications';
 import {
   BROWSER_NOTIFY_CHANGE_EVENT,
   getNotificationPermission,
   writeBrowserNotifyPref,
   type BrowserNotifyPermission,
 } from '@/lib/notifications/browser-notify';
+import {
+  playNotificationSound,
+  writeMessageSoundPref,
+} from '@/lib/notifications/sound';
+import { brandIconUrl } from '@/lib/branding';
 
 // `Notification.permission` has no change event of its own. Re-read it
 // whenever the tab regains focus (the user may have flipped the site
@@ -48,6 +56,7 @@ const serverPermission = (): BrowserNotifyPermission => 'unsupported';
 export function BrowserNotificationsCard({ className }: { className?: string }) {
   const t = useTranslations('Settings.browserNotifications');
   const enabled = useBrowserNotifyPref();
+  const soundEnabled = useMessageSoundPref();
   const permission = useSyncExternalStore(
     subscribePermission,
     getNotificationPermission,
@@ -88,12 +97,19 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
     try {
       new Notification(t('testTitle'), {
         body: t('testBody'),
-        icon: '/icon',
+        icon: brandIconUrl(),
         tag: 'wacrm-test-notification',
       });
     } catch {
       toast.error(t('unsupported'));
     }
+  };
+
+  // Toggling sound on plays the chime once — it's a user gesture, which
+  // unlocks the AudioContext for the realtime-triggered plays that follow.
+  const onToggleSound = (next: boolean) => {
+    writeMessageSoundPref(next);
+    if (next) playNotificationSound();
   };
 
   const statusKey =
@@ -113,6 +129,23 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Sound is independent of the OS notification grant (Web Audio
+            needs no permission), so it's always offered. */}
+        <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <Volume2 className="size-4 text-muted-foreground" />
+              {t('soundLabel')}
+            </p>
+            <p className="text-xs text-muted-foreground">{t('soundDesc')}</p>
+          </div>
+          <Switch
+            checked={soundEnabled}
+            onCheckedChange={onToggleSound}
+            aria-label={t('soundLabel')}
+          />
+        </div>
+
         {!supported ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <CircleAlert className="size-4 shrink-0" />
