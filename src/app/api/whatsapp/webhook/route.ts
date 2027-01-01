@@ -16,7 +16,7 @@ import {
 import { findExistingContact, isUniqueViolation } from '@/lib/contacts/dedupe'
 import { reopenClosedConversation } from '@/lib/conversations/reopen'
 import { claimFirstInboundMessage } from '@/lib/conversations/first-inbound'
-import { captureReferralSource } from '@/lib/contacts/referral-source'
+import { captureReferralSource, parseReferral } from '@/lib/contacts/referral-source'
 import {
   verifyMetaWebhookSignature,
   verifyTokenMatches,
@@ -976,12 +976,39 @@ async function processMessage(
   // when the account has no matching endpoint and never throws.
   // (conversation.created is emitted earlier, right after the thread is
   // opened.)
+  // Full, self-contained payload so a downstream CRM can create/annotate a
+  // lead from this single event with no follow-up API call. Every field beyond
+  // the core ids is optional and null/absent when not applicable.
   await dispatchWebhookEvent(supabaseAdmin(), accountId, 'message.received', {
+    // --- identifiers ---
     conversation_id: conversation.id,
     contact_id: contactRecord.id,
     whatsapp_message_id: message.id,
+    // --- message content ---
     content_type: contentType,
+    message_type: message.type,
     text: contentText,
+    media_url: mediaUrl,
+    media_type: mediaType,
+    // id of the tapped option for interactive (button/list) replies
+    interactive_reply_id: interactiveReplyId,
+    // template quick-reply button (Meta `type: 'button'`) label + payload
+    button_text: message.button?.text ?? null,
+    button_payload: message.button?.payload ?? null,
+    // internal id of the message this one swipe-replies to, if any
+    reply_to_message_id: replyToInternalId,
+    // Meta's reason for a `type: 'unsupported'` delivery (else null)
+    error: errorCode ? { code: errorCode, title: errorTitle, details: errorDetails } : null,
+    // --- sender identity (no second API call needed downstream) ---
+    phone: contact?.wa_id ?? message.from ?? null,
+    name: contact?.profile?.name ?? null,
+    wa_username: contact?.profile?.username ?? null,
+    // --- context ---
+    is_first_inbound: isFirstInboundMessage,
+    received_at: receivedAt,
+    // Click-to-WhatsApp attribution: source_id (ad id), ctwa_clid, headline,
+    // source_url, source_type — null for non-CTWA messages.
+    referral: parseReferral(message.referral),
   })
 }
 
